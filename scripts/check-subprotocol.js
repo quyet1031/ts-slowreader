@@ -17,7 +17,7 @@ let minor = pkg.version.replace(/\.\d+$/, '')
 
 if (!index.includes(`SUBPROTOCOL = '${minor}`)) {
   process.stderr.write(
-    'api/index.ts and api/package.json have different minor version\n'
+    'api/index.ts and api/package.json have different minor subprotocol\n'
   )
   process.exit(1)
 }
