@@ -16,9 +16,9 @@ test('detects links', () => {
         '<!DOCTYPE html><html><head>' +
           '<link rel="alternate" type="application/rss+xml" href="/a">' +
           '<link rel="alternate" type="application/rss+xml" href="">' +
-          '<link rel="alternate" type="application/atom+xml" href="./b">' +
-          '<link rel="alternate" type="application/atom+xml" href="../c">' +
-          '<link type="application/atom+xml" href="http://other.com/d">' +
+          '<link rel="alternate" type="application/rss+xml" href="./b">' +
+          '<link rel="alternate" type="application/rss+xml" href="../c">' +
+          '<link type="application/rss+xml" href="http://other.com/d">' +
           '</head></html>',
         {
           url: 'https://example.com/news/'
@@ -37,20 +37,27 @@ test('detects links', () => {
 test('returns default links', () => {
   equal(
     loaders.rss.getMineLinksFromText(
+      createTextResponse('<!DOCTYPE html><html><head></head></html>', {
+        url: 'https://example.com/news/'
+      })
+    ),
+    ['https://example.com/feed', 'https://example.com/rss']
+  )
+})
+
+test('ignores default URL on Atom link', () => {
+  equal(
+    loaders.rss.getMineLinksFromText(
       createTextResponse(
         '<!DOCTYPE html><html><head>' +
-          '<link rel="alternate" type="application/rss+xml" href="">' +
+          '<link rel="alternate" type="application/atom+xml" href="/atom">' +
           '</head></html>',
         {
           url: 'https://example.com/news/'
         }
       )
     ),
-    [
-      'https://example.com/feed',
-      'https://example.com/rss',
-      'https://example.com/atom'
-    ]
+    []
   )
 })
 
@@ -75,13 +82,6 @@ test('detects titles', () => {
     'Test 1'
   )
   check('<rss version="2.0"></rss>', '')
-  check(
-    '<?xml version="1.0" encoding="utf-8"?>' +
-      '<feed xmlns="http://www.w3.org/2005/Atom">' +
-      '<title>Test 2</title>' +
-      '</feed>',
-    'Test 2'
-  )
   check('<unknown><title>No</title></unknown>', false)
 })
 
