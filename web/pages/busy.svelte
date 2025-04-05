@@ -1,4 +1,8 @@
-<div class="busy"></div>
+<script lang="ts">
+  import { commonMessages as t } from '@slowreader/core'
+</script>
+
+<div class="busy">{$t.loading}</div>
 
 <style>
   :global {
